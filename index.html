@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MindCraft">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192x192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <title>MindCraft — Belajar Pintar, Cepat, dan Interaktif</title>
+</head>
+
+<body>
+    <div id="bootOverlay" class="boot-overlay">
+        <div class="boot-card">
+            <div class="spinner-border text-info" role="status"></div>
+            <div class="mt-3 fw-semibold">Menyiapkan MindCraft...</div>
+            <div class="text-secondary small">Memuat modul belajar, login, dan PWA.</div>
+        </div>
+    </div>
+
+    <div id="toastHost" class="toast-container position-fixed top-0 end-0 p-3"></div>
+
+    <div id="authScreen" class="auth-screen d-none">
+        <div class="container py-4 py-md-5">
+            <div class="row justify-content-center align-items-center g-4 min-vh-100">
+                <div class="col-12 col-lg-6">
+                    <div class="brand-panel glass-card p-4 p-md-5">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></div>
+                            <div>
+                                <div class="text-uppercase small text-info fw-semibold">MindCraft</div>
+                                <h1 class="display-6 fw-bold mb-0">Belajar jadi lebih cepat, rapi, dan menyenangkan.</h1>
+                            </div>
+                        </div>
+                        <p class="text-secondary mb-4">
+                            Kirim materi dalam bentuk teks, PDF, DOCX, atau suara. Aplikasi akan meringkas isi,
+                            membuat latihan harian, kuis ujian, studi kasus, dan berbagai variasi soal lain agar
+                            belajar tidak membosankan.
+                        </p>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="feature-chip"><i class="bi bi-journal-text me-2"></i>Ringkasan materi</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="feature-chip"><i class="bi bi-mic-fill me-2"></i>Rekam suara</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="feature-chip"><i class="bi bi-patch-question me-2"></i>Kuis adaptif</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="feature-chip"><i class="bi bi-shield-lock me-2"></i>Login lokal</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 small text-secondary">
+                            Offline ready • Installable PWA • Dark mode nyaman di mata
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="glass-card p-4 p-md-5">
+                        <ul class="nav nav-pills nav-justified mb-4 auth-tabs" id="authTabs">
+                            <li class="nav-item"><button class="nav-link active" data-auth-tab="login">Login</button></li>
+                            <li class="nav-item"><button class="nav-link" data-auth-tab="register">Register</button></li>
+                        </ul>
+
+                        <div id="loginPanel">
+                            <h2 class="h4 fw-bold mb-2">Masuk ke akun</h2>
+                            <p class="text-secondary small mb-4">Lanjutkan sesi belajar dan riwayat kuis kamu.</p>
+                            <form id="loginForm" class="needs-validation" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control form-control-lg dark-input" id="loginEmail" placeholder="nama@email.com" required>
+                                    <div class="invalid-feedback">Email wajib valid.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" class="form-control form-control-lg dark-input" id="loginPassword" placeholder="Minimal 6 karakter" required minlength="6">
+                                    <div class="invalid-feedback">Password minimal 6 karakter.</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="rememberMe">
+                                        <label class="form-check-label" for="rememberMe">Remember Me</label>
+                                    </div>
+                                    <button type="button" class="btn btn-link text-info p-0 text-decoration-none" id="forgotBtn">Lupa password?</button>
+                                </div>
+                                <button class="btn btn-info btn-lg w-100 fw-semibold" type="submit">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                                </button>
+                            </form>
+                        </div>
+
+                        <div id="registerPanel" class="d-none">
+                            <h2 class="h4 fw-bold mb-2">Buat akun baru</h2>
+                            <p class="text-secondary small mb-4">Semua data disimpan secara lokal di perangkat ini.</p>
+                            <form id="registerForm" class="needs-validation" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label">Nama</label>
+                                    <input type="text" class="form-control form-control-lg dark-input" id="registerName" placeholder="Nama lengkap" required>
+                                    <div class="invalid-feedback">Nama wajib diisi.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control form-control-lg dark-input" id="registerEmail" placeholder="nama@email.com" required>
+                                    <div class="invalid-feedback">Email wajib valid.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" class="form-control form-control-lg dark-input" id="registerPassword" placeholder="Minimal 6 karakter" required minlength="6">
+                                    <div class="invalid-feedback">Password minimal 6 karakter.</div>
+                                </div>
+                                <button class="btn btn-primary btn-lg w-100 fw-semibold" type="submit">
+                                    <i class="bi bi-person-plus me-2"></i>Register
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="appScreen" class="d-none">
+        <nav class="navbar navbar-expand-lg navbar-dark nav-glass sticky-top">
+            <div class="container-fluid px-3 px-md-4">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
+                    <span class="brand-mark brand-mark-sm"><i class="bi bi-lightning-charge-fill"></i></span>
+                    MindCraft
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="topNav">
+                    <div class="ms-auto d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0">
+                        <button class="btn btn-outline-light btn-sm" id="installBtn" type="button" disabled>
+                            <i class="bi bi-download me-1"></i>Install
+                        </button>
+                        <button class="btn btn-outline-info btn-sm" id="profileOpenBtn" type="button">
+                            <i class="bi bi-person-circle me-1"></i>Profile
+                        </button>
+                        <button class="btn btn-danger btn-sm" id="logoutBtn" type="button">
+                            <i class="bi bi-box-arrow-right me-1"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="container-fluid px-3 px-md-4 py-4">
+            <div class="row g-4">
+                <div class="col-12 col-xl-9">
+                    <section class="glass-card p-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                            <div>
+                                <h2 class="h4 fw-bold mb-1"><i class="bi bi-journal-code me-2"></i>Materi Belajar</h2>
+                                <p class="text-secondary small mb-0">Teks, file, atau suara</p>
+                            </div>
+                            <button class="btn btn-primary" id="openMaterialBtn" type="button">
+                                <i class="bi bi-plus-circle me-2"></i>Tambah Materi
+                            </button>
+                        </div>
+
+                        <ul class="nav nav-pills mb-4 material-tabs" id="materialTabs">
+                            <li class="nav-item"><button class="nav-link active" data-material-tab="text"><i class="bi bi-text-paragraph me-1"></i>Teks</button></li>
+                            <li class="nav-item"><button class="nav-link" data-material-tab="file"><i class="bi bi-file-earmark me-1"></i>File</button></li>
+                            <li class="nav-item"><button class="nav-link" data-material-tab="voice"><i class="bi bi-mic me-1"></i>Suara</button></li>
+                        </ul>
+
+                        <div id="materialTextPanel">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Judul Materi</label>
+                                <input type="text" class="form-control dark-input" id="materialTitle" placeholder="Contoh: Pengantar Biologi">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Isi Materi</label>
+                                <textarea class="form-control dark-input" id="materialText" rows="10" placeholder="Salin teks atau ketik materi di sini..."></textarea>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-success" id="analyzeMaterialBtn" type="button">
+                                    <i class="bi bi-stars me-2"></i>Analisis & Simpan
+                                </button>
+                                <button class="btn btn-outline-info" id="saveMaterialOnlyBtn" type="button">
+                                    <i class="bi bi-save me-2"></i>Simpan Saja
+                                </button>
+                                <button class="btn btn-outline-success" id="generateDailyBtn" type="button">
+                                    <i class="bi bi-calendar-check me-2"></i>Kuis Harian
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="materialFilePanel" class="d-none">
+                            <div class="upload-zone mb-3">
+                                <i class="bi bi-cloud-upload display-5 mb-2"></i>
+                                <div class="fw-semibold">Klik atau drag file di sini</div>
+                                <div class="text-secondary small">PDF, DOCX, atau TXT maksimal 10MB</div>
+                                <input type="file" class="form-control mt-3 dark-input" id="materialFile" accept=".pdf,.docx,.txt">
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-success" id="analyzeMaterialBtn2" type="button">
+                                    <i class="bi bi-stars me-2"></i>Analisis & Simpan
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="materialVoicePanel" class="d-none">
+                            <div class="voice-panel glass-card p-4 text-center">
+                                <i class="bi bi-mic-fill display-4 text-info mb-3"></i>
+                                <div class="fw-semibold mb-2">Rekam penjelasan atau catatan suara</div>
+                                <div class="text-secondary small mb-4">Browser otomatis transkripsi ucapan kamu.</div>
+                                <button class="btn btn-info btn-lg" id="startRecordBtn" type="button">
+                                    <i class="bi bi-record-circle me-2"></i>Mulai Rekam
+                                </button>
+                                <button class="btn btn-danger btn-lg d-none" id="stopRecordBtn" type="button">
+                                    <i class="bi bi-stop-circle me-2"></i>Stop & Simpan
+                                </button>
+                                <div id="speechHint" class="text-secondary small mt-3">Transkrip otomatis tersedia.</div>
+                            </div>
+                        </div>
+
+                        <hr class="border-secondary my-4">
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h3 class="h6 fw-bold mb-0"><i class="bi bi-file-text me-2"></i>Ringkasan</h3>
+                                <button class="btn btn-sm btn-outline-info" id="copySummaryBtn" type="button">
+                                    <i class="bi bi-clipboard me-1"></i>Copy
+                                </button>
+                            </div>
+                            <div id="summaryOutput" class="summary-box dark-input p-3 rounded">
+                                Belum ada ringkasan.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <h3 class="h6 fw-bold mb-2"><i class="bi bi-tags me-2"></i>Kata Kunci</h3>
+                            <div id="keywordsOutput" class="keywords-list">
+                                <span class="keyword-tag">Belum ada</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="glass-card p-4 mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h2 class="h4 fw-bold mb-1"><i class="bi bi-patch-question me-2"></i>Latihan Soal</h2>
+                                <p class="text-secondary small mb-0" id="quizSeedInfo">Belum ada kuis aktif</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label">Mode</label>
+                                <select id="quizMode" class="form-select dark-input">
+                                    <option value="mixed">Campuran</option>
+                                    <option value="mcq">Pilihan ganda</option>
+                                    <option value="essay">Essay</option>
+                                    <option value="case">Studi kasus</option>
+                                    <option value="riddle">Teka-teki</option>
+                                    <option value="tf">Benar / Salah</option>
+                                    <option value="fill">Isian</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label">Jumlah soal</label>
+                                <select id="quizCount" class="form-select dark-input">
+                                    <option>3</option>
+                                    <option selected>5</option>
+                                    <option>7</option>
+                                    <option>10</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label">Tingkat</label>
+                                <select id="quizDifficulty" class="form-select dark-input">
+                                    <option value="mudah">Mudah</option>
+                                    <option value="sedang" selected>Sedang</option>
+                                    <option value="sulit">Sulit</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mb-4">
+                            <button class="btn btn-info fw-semibold" id="buildQuizBtn" type="button">
+                                <i class="bi bi-magic me-2"></i>Buat Kuis
+                            </button>
+                            <button class="btn btn-outline-light" id="resetQuizBtn" type="button">
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                            </button>
+                            <button class="btn btn-outline-success" id="historyBtn" type="button">
+                                <i class="bi bi-clock-history me-2"></i>Riwayat
+                            </button>
+                        </div>
+
+                        <div id="quizArea" class="quiz-area">
+                            <div class="empty-state">
+                                <i class="bi bi-patch-question display-5"></i>
+                                <div class="fw-semibold mt-2">Belum ada kuis</div>
+                                <div class="text-secondary small">Masukkan materi lalu tekan "Buat Kuis".</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-12 col-xl-3">
+                    <section class="glass-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3 class="h5 fw-bold mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Progres</h3>
+                            <span id="progressTag" class="badge text-bg-info">Aktif</span>
+                        </div>
+
+                        <div class="progress progress-thin mb-2">
+                            <div id="masteryBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-secondary mb-4">
+                            <span>0%</span>
+                            <span>100%</span>
+                        </div>
+
+                        <div id="masteryText" class="mastery-text mb-4">
+                            Belum ada hasil kuis.
+                        </div>
+
+                        <div class="score-list">
+                            <div class="score-item">
+                                <div class="score-label">Benar</div>
+                                <div class="score-value text-success" id="correctCount">0</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-label">Salah</div>
+                                <div class="score-value text-danger" id="wrongCount">0</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-label">Rata-rata</div>
+                                <div class="score-value" id="avgScore">0%</div>
+                            </div>
+                        </div>
+
+                        <hr class="border-secondary my-4">
+
+                        <div class="small text-secondary mb-2">Materi terbaru</div>
+                        <div id="materialsList" class="materials-list"></div>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="profileCanvas">
+            <div class="offcanvas-header border-bottom border-secondary">
+                <h5 class="offcanvas-title"><i class="bi bi-person-gear me-2"></i>Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+            </div>
+            <div class="offcanvas-body">
+                <div class="text-center mb-4">
+                    <div class="profile-avatar mb-2" id="profileAvatar">MC</div>
+                    <div class="fw-semibold" id="profileDisplayName">MindCraft User</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nama</label>
+                    <input type="text" class="form-control dark-input" id="profileName">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control dark-input" id="profileEmail">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password Baru (kosongkan jika tidak ingin ubah)</label>
+                    <input type="password" class="form-control dark-input" id="profilePassword" placeholder="Minimal 6 karakter">
+                </div>
+
+                <button class="btn btn-info w-100 mb-2" id="saveProfileBtn" type="button">
+                    <i class="bi bi-check-circle me-2"></i>Simpan Perubahan
+                </button>
+                <button class="btn btn-outline-light w-100" id="switchAccountBtn" type="button">
+                    <i class="bi bi-arrow-left-right me-2"></i>Ganti Akun
+                </button>
+            </div>
+        </div>
+
+        <div class="modal fade" id="historyModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content bg-dark text-light">
+                    <div class="modal-header border-secondary">
+                        <h5 class="modal-title"><i class="bi bi-clock-history me-2"></i>Riwayat Kuis</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="historyList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="forgotModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content bg-dark text-light">
+                    <div class="modal-header border-secondary">
+                        <h5 class="modal-title"><i class="bi bi-key me-2"></i>Reset Password</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Email akun</label>
+                            <input type="email" class="form-control dark-input" id="resetEmail">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password baru</label>
+                            <input type="password" class="form-control dark-input" id="resetNewPassword" placeholder="Minimal 6 karakter">
+                        </div>
+                        <button class="btn btn-info w-100" id="confirmResetBtn" type="button">
+                            <i class="bi bi-check-circle me-2"></i>Reset Password
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+
+        const STORAGE_KEYS = {
+            users: 'mc_users',
+            session: 'mc_session',
+            materials: 'mc_materials',
+            quizzes: 'mc_quizzes',
+            progress: 'mc_progress'
+        };
+
+        const state = {
+            users: [],
+            session: null,
+            materials: [],
+            quizHistory: [],
+            currentQuiz: [],
+            currentAnswers: {},
+            currentMaterial: null,
+            progress: { correct: 0, wrong: 0, mastery: 0 },
+            mediaRecorder: null,
+            audioChunks: [],
+            speechRecognition: null,
+            installPrompt: null,
+            activeMaterialTab: 'text'
+        };
+
+        const bootstrapModal = {
+            history: null,
+            forgot: null
+        };
+
+        const bootstrapOffcanvas = {
+            profile: null
+        };
+
+        // ==============================
+        // UTILITY FUNCTIONS
+        // ==============================
+
+        function loadJSON(key, defaultValue) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : defaultValue;
+            } catch {
+                return defaultValue;
+            }
+        }
+
+        function saveJSON(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (err) {
+                console.error('Failed to save:', key, err);
+            }
+        }
+
+        async function sha256(str) {
+            const buffer = new TextEncoder().encode(str);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function toast(message, type = 'info') {
+            const wrapper = $('toastHost');
+            const id = 't_' + Date.now();
+            const colorMap = {
+                info: 'text-bg-info',
+                success: 'text-bg-success',
+                warning: 'text-bg-warning',
+                danger: 'text-bg-danger'
+            };
+            const className = colorMap[type] || colorMap.info;
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = `toast ${className}`;
+            div.setAttribute('role', 'alert');
+            div.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${escapeHtml(message)}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            wrapper.appendChild(div);
+            const bsToast = new bootstrap.Toast(div, { autohide: true, delay: 3000 });
+            bsToast.show();
+            div.addEventListener('hidden.bs.toast', () => div.remove());
+        }
+
+        function escapeHtml(str) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(str || '').replace(/[&<>"']/g, (m) => map[m]);
+        }
+
+        function safeTrim(text) {
+            return (text || '').trim().replace(/\s+/g, ' ');
+        }
+
+        function splitSentences(text) {
+            return text
+                .split(/[.!?]+/)
+                .map(s => s.trim())
+                .filter(s => s.length > 10);
+        }
+
+        function tokenize(text) {
+            return safeTrim(text.toLowerCase())
+                .split(/\s+/)
+                .filter(w => w.length > 2);
+        }
+
+        function unique(arr) {
+            return [...new Set(arr)];
+        }
+
+        function pick(arr, random) {
+            if (!arr.length) return '';
+            return arr[Math.floor(random() * arr.length)];
+        }
+
+        function seedRandom(seed) {
+            let val = seed;
+            return function () {
+                val = (val * 9301 + 49297) % 233280;
+                return val / 233280;
+            };
+        }
+
+        function makeQuizSeed(text) {
+            let hash = 0;
+            for (let i = 0; i < text.length; i++) {
+                hash = ((hash << 5) - hash) + text.charCodeAt(i);
+                hash |= 0;
+            }
+            return Math.abs(hash);
+        }
+
+        function wordFrequency(text) {
+            const tokens = tokenize(text);
+            const freq = {};
+            tokens.forEach(token => { freq[token] = (freq[token] || 0) + 1; });
+            return freq;
+        }
+
+        function topKeywords(text, n = 5) {
+            const freq = wordFrequency(text);
+            const stopWords = new Set(['yang', 'dan', 'di', 'ke', 'dari', 'untuk', 'pada', 'dengan', 'adalah', 'ini', 'itu', 'dalam', 'sebagai', 'atau', 'akan', 'telah', 'dapat', 'juga', 'tidak', 'ada', 'oleh', 'tersebut', 'seperti', 'maka', 'bila']);
+            const entries = Object.entries(freq)
+                .filter(([word]) => !stopWords.has(word))
+                .sort((a, b) => b[1] - a[1]);
+            return entries.slice(0, n).map(e => e[0]);
+        }
+
+        function summariseMaterial(text) {
+            const sentences = splitSentences(text);
+            if (!sentences.length) return 'Tidak ada ringkasan.';
+            const n = Math.min(3, sentences.length);
+            return sentences.slice(0, n).join('. ') + '.';
+        }
+
+        function getMainTopic(text) {
+            const keywords = topKeywords(text, 3);
+            return keywords[0] || 'Materi';
+        }
+
+        function makeDistractors(keywords, correctAnswer, count = 3) {
+            const pool = keywords.filter(k => k !== correctAnswer);
+            const genericWords = ['konsep', 'teori', 'metode', 'prinsip', 'aspek', 'elemen', 'faktor', 'sistem'];
+            const combined = [...pool, ...genericWords];
+            return unique(combined).slice(0, count);
+        }
+
+        function playTone(type) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = type === 'correct' ? 800 : 400;
+                gain.gain.value = 0.1;
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1);
+            } catch {}
+        }
+
+        function vibrate(pattern) {
+            if ('vibrate' in navigator) navigator.vibrate(pattern);
+        }
+
+        function setLoading(loading, text = 'Memproses...') {
+            const overlay = $('bootOverlay');
+            if (loading) {
+                overlay.classList.remove('fade-out', 'd-none');
+                overlay.querySelector('.fw-semibold').textContent = text;
+            } else {
+                overlay.classList.add('fade-out');
+                setTimeout(() => overlay.classList.add('d-none'), 400);
+            }
+        }
+
+        // ==============================
+        // QUIZ GENERATION FUNCTIONS
+        // ==============================
+
+        function buildQuestion(materialText, mode, difficulty, index, random) {
+            const sentences = splitSentences(materialText);
+            const keywords = topKeywords(materialText, 12);
+            const topic = getMainTopic(materialText);
+            const baseSentence = pick(sentences, random) || `Materi membahas ${topic}.`;
+            const shortSentence = baseSentence.length > 160 ? baseSentence.slice(0, 157) + '...' : baseSentence;
+            const wrongPool = makeDistractors(keywords, keywords[0] || topic, 5);
+            const answerKeyword = keywords[index % Math.max(1, keywords.length)] || topic;
+
+            const type = mode === 'mixed'
+                ? pick(['mcq', 'essay', 'case', 'riddle', 'tf', 'fill'], random)
+                : mode;
+
+            if (type === 'mcq') {
+                const correct = answerKeyword;
+                const options = unique([correct, ...wrongPool.slice(0, 3)]).sort(() => random() - 0.5);
+                return {
+                    id: `${Date.now()}_${index}`,
+                    type,
+                    question: `Apa kata kunci paling penting pada bagian materi berikut: "${shortSentence}"?`,
+                    options,
+                    answer: correct,
+                    explanation: `Kata kunci ini muncul berulang dan paling mewakili inti materi: ${correct}.`
+                };
+            }
+
+            if (type === 'tf') {
+                const shouldBeTrue = random() > 0.35;
+                const statement = shouldBeTrue
+                    ? shortSentence
+                    : `Materi ini justru membahas ${pick(wrongPool, random)}.`;
+                return {
+                    id: `${Date.now()}_${index}`,
+                    type,
+                    question: `Pernyataan berikut benar atau salah? "${statement}"`,
+                    options: ['Benar', 'Salah'],
+                    answer: shouldBeTrue ? 'Benar' : 'Salah',
+                    explanation: shouldBeTrue
+                        ? `Pernyataan selaras dengan isi materi: ${baseSentence}`
+                        : `Pernyataan tidak sesuai dengan materi. Inti aslinya adalah: ${baseSentence}`
+                };
+            }
+
+            if (type === 'fill') {
+                const target = answerKeyword || topic;
+                const masked = shortSentence.replace(new RegExp(`\\b${target}\\b`, 'i'), '_____');
+                return {
+                    id: `${Date.now()}_${index}`,
+                    type,
+                    question: `Lengkapi kalimat berikut: "${masked}"`,
+                    options: [],
+                    answer: target,
+                    explanation: `Bagian yang paling tepat diisi adalah "${target}" karena itu adalah istilah utama pada materi.`
+                };
+            }
+
+            if (type === 'riddle') {
+                return {
+                    id: `${Date.now()}_${index}`,
+                    type,
+                    question: `Teka-teki: Saya adalah inti dari materi ini dan sering muncul di berbagai kalimat. Siapakah saya?`,
+                    options: [],
+                    answer: topic,
+                    explanation: `Berdasarkan kata yang paling dominan, jawaban paling mungkin adalah "${topic}".`
+                };
+            }
+
+            if (type === 'case') {
+                return {
+                    id: `${Date.now()}_${index}`,
+                    type,
+                    question: `Studi kasus: Jika seorang pelajar ingin menerapkan materi tentang "${topic}" dalam tugas kuliah, langkah apa yang paling tepat?`,
+                    options: [],
+                    answer: `Gunakan inti konsep "${topic}", ringkas poin pentingnya, lalu terapkan ke contoh nyata yang relevan dengan materi.`,
+                    explanation: `Studi kasus menilai kemampuan menerapkan konsep, jadi jawaban terbaik harus menyebut inti konsep, ringkasan, dan contoh penerapan.`
+                };
+            }
+
+            return {
+                id: `${Date.now()}_${index}`,
+                type: 'essay',
+                question: `Jelaskan dengan singkat apa yang kamu pahami tentang "${topic}" berdasarkan materi.`,
+                options: [],
+                answer: `Materi menekankan ${topic} dan hubungan konsep utamanya dengan kalimat-kalimat pendukung dalam teks.`,
+                explanation: `Jawaban ideal perlu menyebut definisi inti, hubungan antar konsep, dan contoh dari materi.`
+            };
+        }
+
+        function evaluateTextAnswer(userAnswer, expectedAnswer) {
+            const userTokens = unique(tokenize(userAnswer));
+            const expectedTokens = unique(tokenize(expectedAnswer));
+            if (!expectedTokens.length) return { correct: false, score: 0 };
+            const overlap = expectedTokens.filter(token => userTokens.includes(token)).length;
+            const score = overlap / expectedTokens.length;
+            return { correct: score >= 0.45, score };
+        }
+
+        // ==============================
+        // MAIN QUIZ FUNCTIONS
+        // ==============================
+
+        function buildQuiz() {
+            try {
+                const material = state.currentMaterial || state.materials[0];
+                if (!material) {
+                    toast('Tambahkan materi terlebih dahulu.', 'warning');
+                    return;
+                }
+                
+                const mode = $('quizMode').value;
+                const count = parseInt($('quizCount').value, 10) || 5;
+                const difficulty = $('quizDifficulty').value;
+                
+                // Show loading message
+                const area = $('quizArea');
+                area.innerHTML = `
+                    <div class="empty-state">
+                        <div class="spinner-border text-info mb-3" role="status"></div>
+                        <div class="fw-semibold">Membuat kuis...</div>
+                        <div class="text-secondary small">Menganalisis materi dan menyusun soal</div>
+                    </div>`;
+                
+                // Generate quiz with a small delay to show loading state
+                setTimeout(() => {
+                    const random = seedRandom(makeQuizSeed(material.text + difficulty + mode));
+                    state.currentQuiz = Array.from({ length: count }, (_, i) => buildQuestion(material.text, mode, difficulty, i, random));
+                    state.currentAnswers = {};
+                    renderQuiz();
+                    toast('Kuis berhasil dibuat. Selamat mengerjakan!', 'success');
+                }, 300);
+                
+            } catch (err) {
+                console.error('Error building quiz:', err);
+                toast('Gagal membuat kuis. Silakan coba lagi.', 'danger');
+                const area = $('quizArea');
+                area.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-exclamation-triangle display-5 text-warning"></i>
+                        <div class="fw-semibold mt-2">Terjadi kesalahan</div>
+                        <div class="text-secondary small">Silakan coba lagi atau periksa materi Anda.</div>
+                    </div>`;
+            }
+        }
+
+        function resetQuiz() {
+            state.currentQuiz = [];
+            state.currentAnswers = {};
+            renderQuiz();
+            toast('Kuis direset.', 'warning');
+        }
+
+        function registerQuizResult(question, userAnswer, correct, score = 1) {
+            state.quizHistory.push({
+                id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                question: question.question,
+                mode: question.type,
+                userAnswer,
+                answer: question.answer,
+                explanation: question.explanation,
+                correct,
+                score,
+                date: new Date().toLocaleString('id-ID')
+            });
+            if (state.quizHistory.length > 200) state.quizHistory = state.quizHistory.slice(-200);
+            saveUserQuizHistory();
+
+            const correctCount = state.quizHistory.filter(item => item.correct).length;
+            const wrongCount = state.quizHistory.filter(item => !item.correct).length;
+            const mastery = state.quizHistory.length ? Math.round((correctCount / state.quizHistory.length) * 100) : 0;
+            saveUserProgress({ correct: correctCount, wrong: wrongCount, mastery });
+            updateStats();
+        }
+
+        function submitAnswer(questionId, userAnswer) {
+            const question = state.currentQuiz.find(q => q.id === questionId);
+            if (!question || question.answered) return;
+
+            let correct = false;
+            let score = 0;
+
+            if (question.type === 'mcq' || question.type === 'tf') {
+                correct = userAnswer === question.answer;
+                score = correct ? 1 : 0;
+            } else {
+                const result = evaluateTextAnswer(userAnswer, question.answer);
+                correct = result.correct;
+                score = result.score;
+            }
+
+            question.answered = true;
+            question.userAnswer = userAnswer;
+            question.isCorrect = correct;
+            question.score = score;
+
+            registerQuizResult(question, userAnswer, correct, score);
+
+            if (correct) {
+                playTone('correct');
+                vibrate([20, 30, 20]);
+            } else {
+                playTone('wrong');
+                vibrate([40, 40, 60]);
+            }
+
+            const card = document.querySelector(`[data-question-id="${question.id}"]`);
+            if (card) {
+                card.classList.remove('quiz-correct', 'quiz-wrong');
+                card.classList.add(correct ? 'quiz-correct' : 'quiz-wrong', 'pulse-once');
+                setTimeout(() => card.classList.remove('pulse-once'), 500);
+            }
+
+            renderQuiz();
+        }
+
+        function renderAnswerFromButton(e) {
+            const btn = e.target.closest('[data-question]');
+            if (!btn) return;
+            const questionId = btn.dataset.question;
+            const answer = btn.dataset.answer;
+            submitAnswer(questionId, answer);
+        }
+
+        function renderAnswerFromText(e) {
+            const btn = e.target.closest('[data-submit-question]');
+            if (!btn) return;
+            const questionId = btn.dataset.submitQuestion;
+            const textarea = document.querySelector(`[data-question="${questionId}"]`);
+            if (!textarea) return;
+            const answer = safeTrim(textarea.value);
+            if (!answer) return toast('Jawaban tidak boleh kosong.', 'warning');
+            submitAnswer(questionId, answer);
+        }
+
+        function showDailyQuiz() {
+            if (!state.materials.length) {
+                toast('Tambahkan materi dulu sebelum membuat daily kuis.', 'warning');
+                return;
+            }
+            state.currentMaterial = state.materials[0];
+            $('quizMode').value = 'mixed';
+            $('quizCount').value = '5';
+            buildQuiz();
+        }
+
+        // ==============================
+        // RENDER FUNCTIONS
+        // ==============================
+
+        function renderQuiz() {
+            const area = $('quizArea');
+            const quiz = state.currentQuiz;
+            if (!quiz.length) {
+                area.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-patch-question display-5"></i>
+                        <div class="fw-semibold mt-2">Belum ada kuis</div>
+                        <div class="text-secondary small">Masukkan materi lalu tekan "Buat Kuis".</div>
+                    </div>`;
+                $('quizSeedInfo').textContent = 'Belum ada kuis aktif';
+                return;
+            }
+
+            $('quizSeedInfo').textContent = `Kuis aktif • ${quiz.length} soal`;
+            area.innerHTML = quiz.map((q, idx) => {
+                const field = renderQuestionField(q, idx);
+                return `
+                    <div class="quiz-card ${q.answered ? (q.isCorrect ? 'quiz-correct' : 'quiz-wrong') : ''}" data-question-id="${q.id}">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div class="quiz-type">${escapeHtml(questionTypeLabel(q.type))}</div>
+                            <div class="small text-secondary">#${idx + 1}</div>
+                        </div>
+                        <h4 class="h6 fw-semibold">${escapeHtml(q.question)}</h4>
+                        <div class="mt-3">${field}</div>
+                        ${q.answered ? renderResultCard(q) : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function questionTypeLabel(type) {
+            return {
+                mcq: 'Pilihan Ganda',
+                essay: 'Essay',
+                case: 'Studi Kasus',
+                riddle: 'Teka-teki',
+                tf: 'Benar / Salah',
+                fill: 'Isian'
+            }[type] || 'Kuis';
+        }
+
+        function renderQuestionField(q, idx) {
+            if (q.answered) {
+                return `<div class="small text-secondary">Jawaban kamu sudah tersimpan.</div>`;
+            }
+
+            if (q.type === 'mcq' || q.type === 'tf') {
+                return `
+                    <div class="d-grid gap-2">
+                        ${q.options.map(opt => `
+                            <button class="btn btn-outline-light text-start quiz-option" data-question="${q.id}" data-answer="${escapeHtml(opt)}">${escapeHtml(opt)}</button>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="input-group">
+                    <textarea class="form-control dark-input quiz-input" rows="${q.type === 'essay' || q.type === 'case' ? 4 : 2}" data-question="${q.id}" placeholder="Tulis jawaban kamu..."></textarea>
+                    <button class="btn btn-info" data-submit-question="${q.id}" type="button"><i class="bi bi-send"></i></button>
+                </div>
+            `;
+        }
+
+        function renderResultCard(q) {
+            const ok = q.isCorrect;
+            return `
+                <div class="result-card ${ok ? 'result-success' : 'result-danger'} mt-3">
+                    <div class="d-flex align-items-center gap-2 fw-semibold">
+                        <i class="bi ${ok ? 'bi-check-circle-fill' : 'bi-x-circle-fill'}"></i>
+                        ${ok ? 'Jawaban benar' : 'Jawaban belum tepat'}
+                    </div>
+                    <div class="small mt-2"><strong>Jawaban benar:</strong> ${escapeHtml(q.answer)}</div>
+                    <div class="small mt-1"><strong>Penjelasan:</strong> ${escapeHtml(q.explanation)}</div>
+                    ${q.userAnswer ? `<div class="small mt-1"><strong>Jawaban kamu:</strong> ${escapeHtml(q.userAnswer)}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function renderHistory() {
+            const list = $('historyList');
+            if (!state.quizHistory.length) {
+                list.innerHTML = `<div class="text-secondary">Belum ada riwayat kuis.</div>`;
+                return;
+            }
+
+            const grouped = [...state.quizHistory].slice(-20).reverse();
+            list.innerHTML = grouped.map(item => `
+                <div class="history-item">
+                    <div class="d-flex justify-content-between gap-2">
+                        <div class="fw-semibold">${escapeHtml(item.question)}</div>
+                        <span class="badge ${item.correct ? 'text-bg-success' : 'text-bg-danger'}">${item.correct ? 'Benar' : 'Salah'}</span>
+                    </div>
+                    <div class="small text-secondary mt-1">${escapeHtml(item.date)} • ${escapeHtml(item.mode)}</div>
+                    <div class="small mt-2"><strong>Jawaban kamu:</strong> ${escapeHtml(item.userAnswer || '-')}</div>
+                    <div class="small mt-1"><strong>Jawaban benar:</strong> ${escapeHtml(item.answer)}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderSummary(summary) {
+            $('summaryOutput').textContent = summary || 'Belum ada ringkasan.';
+        }
+
+        function renderKeywords(keywords) {
+            const output = $('keywordsOutput');
+            if (!keywords || !keywords.length) {
+                output.innerHTML = '<span class="keyword-tag">Belum ada</span>';
+                return;
+            }
+            output.innerHTML = keywords.map(kw => `<span class="keyword-tag">${escapeHtml(kw)}</span>`).join('');
+        }
+
+        function renderMaterialsList() {
+            const list = $('materialsList');
+            if (!state.materials.length) {
+                list.innerHTML = '<div class="text-secondary small">Belum ada materi.</div>';
+                return;
+            }
+            list.innerHTML = state.materials.slice(-5).reverse().map(m => `
+                <div class="material-item">
+                    <div class="fw-semibold small">${escapeHtml(m.title)}</div>
+                    <div class="text-secondary x-small">${escapeHtml(m.sourceLabel || 'Teks')}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const p = state.progress;
+            $('correctCount').textContent = p.correct || 0;
+            $('wrongCount').textContent = p.wrong || 0;
+            $('avgScore').textContent = (p.mastery || 0) + '%';
+            $('masteryBar').style.width = (p.mastery || 0) + '%';
+
+            let masteryMsg = 'Belum ada hasil kuis.';
+            if (p.mastery >= 80) masteryMsg = 'Excellent! Kamu menguasai materi dengan baik.';
+            else if (p.mastery >= 60) masteryMsg = 'Good! Terus latihan untuk hasil lebih baik.';
+            else if (p.mastery >= 40) masteryMsg = 'Keep trying! Review materi dan coba lagi.';
+            else if (p.mastery > 0) masteryMsg = 'Yuk semangat! Baca materi dan latihan lagi.';
+
+            $('masteryText').textContent = masteryMsg;
+        }
+
+        function renderAll() {
+            loadDataForUser();
+            updateStats();
+            renderMaterialsList();
+            renderSummary(state.currentMaterial?.summary || '');
+            renderKeywords(state.currentMaterial?.keywords || []);
+            renderQuiz();
+            renderHistory();
+            const sessionUser = getCurrentUser();
+            if (sessionUser) {
+                $('profileName').value = sessionUser.name || '';
+                $('profileEmail').value = sessionUser.email || '';
+            }
+        }
+
+        // ==============================
+        // MATERIAL FUNCTIONS
+        // ==============================
+
+        function buildMaterialObject({ title, text, source, sourceLabel, audioData = '' }) {
+            const clean = safeTrim(text);
+            const summary = summariseMaterial(clean);
+            const keywords = topKeywords(clean, 10);
+            return {
+                id: 'm_' + Date.now(),
+                title: title || getMainTopic(clean),
+                text: clean,
+                summary,
+                keywords,
+                source,
+                sourceLabel,
+                audioData,
+                createdAt: new Date().toISOString()
+            };
+        }
+
+        async function analyzeMaterial() {
+            const title = safeTrim($('materialTitle').value);
+            const text = safeTrim($('materialText').value);
+            if (!text) throw new Error('Materi tidak boleh kosong.');
+            
+            const material = buildMaterialObject({
+                title,
+                text,
+                source: 'text',
+                sourceLabel: 'Teks manual'
+            });
+            
+            state.materials.push(material);
+            state.currentMaterial = material;
+            saveUserMaterials();
+            renderAll();
+            toast('Materi berhasil dianalisis dan disimpan.', 'success');
+        }
+
+        async function saveOnlyMaterial() {
+            const title = safeTrim($('materialTitle').value);
+            const text = safeTrim($('materialText').value);
+            if (!text) throw new Error('Materi tidak boleh kosong.');
+            
+            const material = {
+                id: 'm_' + Date.now(),
+                title: title || 'Materi',
+                text,
+                summary: '',
+                keywords: [],
+                source: 'text',
+                sourceLabel: 'Teks manual',
+                audioData: '',
+                createdAt: new Date().toISOString()
+            };
+            
+            state.materials.push(material);
+            state.currentMaterial = material;
+            saveUserMaterials();
+            renderAll();
+            toast('Materi berhasil disimpan.', 'success');
+        }
+
+        function copySummary() {
+            const text = $('summaryOutput').textContent;
+            if (text === 'Belum ada ringkasan.') {
+                toast('Belum ada ringkasan untuk disalin.', 'warning');
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                toast('Ringkasan disalin ke clipboard.', 'success');
+            }).catch(() => {
+                toast('Gagal menyalin ringkasan.', 'danger');
+            });
+        }
+
+        // ==============================
+        // AUTH & USER MANAGEMENT
+        // ==============================
+
+        function renderAuth() {
+            const screen = $('authScreen');
+            const app = $('appScreen');
+            const user = getCurrentUser();
+            if (user) {
+                screen.classList.add('d-none');
+                app.classList.remove('d-none');
+                hydrateProfile(user);
+                renderAll();
+            } else {
+                app.classList.add('d-none');
+                screen.classList.remove('d-none');
+            }
+        }
+
+        function getUsers() {
+            state.users = loadJSON(STORAGE_KEYS.users, []);
+            return state.users;
+        }
+
+        function saveUsers() {
+            saveJSON(STORAGE_KEYS.users, state.users);
+        }
+
+        function loadSession() {
+            state.session = loadJSON(STORAGE_KEYS.session, null);
+            return state.session;
+        }
+
+        function saveSession(session) {
+            state.session = session;
+            saveJSON(STORAGE_KEYS.session, session);
+        }
+
+        function clearSession() {
+            state.session = null;
+            localStorage.removeItem(STORAGE_KEYS.session);
+        }
+
+        function getCurrentUser() {
+            const session = loadSession();
+            if (!session || !session.userId) return null;
+            const users = getUsers();
+            const user = users.find(u => u.id === session.userId);
+            if (!user) {
+                clearSession();
+                return null;
+            }
+            if (session.expiresAt && Date.now() > session.expiresAt) {
+                clearSession();
+                toast('Sesi habis, silakan login lagi.', 'warning');
+                return null;
+            }
+            return user;
+        }
+
+        function hydrateProfile(user) {
+            $('profileName').value = user.name || '';
+            $('profileEmail').value = user.email || '';
+            $('profilePassword').value = '';
+            $('profileAvatar').textContent = (user.name || 'MC').slice(0, 2).toUpperCase();
+            $('profileAvatar').title = user.email;
+        }
+
+        function loadDataForUser() {
+            const user = getCurrentUser();
+            if (!user) return;
+            state.materials = loadJSON(`${STORAGE_KEYS.materials}_${user.id}`, []);
+            state.quizHistory = loadJSON(`${STORAGE_KEYS.quizzes}_${user.id}`, []);
+            const progress = loadJSON(`${STORAGE_KEYS.progress}_${user.id}`, { correct: 0, wrong: 0, mastery: 0 });
+            state.progress = progress;
+        }
+
+        function saveUserMaterials() {
+            const user = getCurrentUser();
+            if (!user) return;
+            saveJSON(`${STORAGE_KEYS.materials}_${user.id}`, state.materials);
+        }
+
+        function saveUserQuizHistory() {
+            const user = getCurrentUser();
+            if (!user) return;
+            saveJSON(`${STORAGE_KEYS.quizzes}_${user.id}`, state.quizHistory);
+        }
+
+        function saveUserProgress(progress) {
+            const user = getCurrentUser();
+            if (!user) return;
+            state.progress = progress;
+            saveJSON(`${STORAGE_KEYS.progress}_${user.id}`, progress);
+        }
+
+        async function registerUser(name, email, password) {
+            const users = getUsers();
+            if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                throw new Error('Email sudah terdaftar.');
+            }
+            const passwordHash = await sha256(password);
+            const user = {
+                id: 'u_' + Date.now(),
+                name,
+                email,
+                passwordHash,
+                createdAt: new Date().toISOString()
+            };
+            users.push(user);
+            saveUsers();
+            return user;
+        }
+
+        async function loginUser(email, password, rememberMe) {
+            const users = getUsers();
+            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!user) throw new Error('Akun tidak ditemukan.');
+            const hash = await sha256(password);
+            if (hash !== user.passwordHash) throw new Error('Password salah.');
+            const expiresAt = rememberMe ? Date.now() + 1000 * 60 * 60 * 24 * 30 : Date.now() + 1000 * 60 * 60 * 6;
+            saveSession({ userId: user.id, rememberMe, expiresAt });
+            return user;
+        }
+
+        function logoutUser() {
+            clearSession();
+            state.materials = [];
+            state.quizHistory = [];
+            state.currentQuiz = [];
+            state.currentMaterial = null;
+            renderAuth();
+            toast('Berhasil logout.', 'success');
+        }
+
+        async function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const form = e.currentTarget;
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+            const name = $('registerName').value.trim();
+            const email = $('registerEmail').value.trim();
+            const password = $('registerPassword').value;
+            try {
+                setLoading(true, 'Membuat akun...');
+                await registerUser(name, email, password);
+                toast('Akun berhasil dibuat. Silakan login.', 'success');
+                $('authTabs').querySelector('[data-auth-tab="login"]').click();
+                $('loginEmail').value = email;
+                $('loginPassword').value = '';
+            } catch (err) {
+                toast(err.message || 'Gagal register.', 'danger');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const form = e.currentTarget;
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+            const email = $('loginEmail').value.trim();
+            const password = $('loginPassword').value;
+            const rememberMe = $('rememberMe').checked;
+            try {
+                setLoading(true, 'Masuk ke akun...');
+                await loginUser(email, password, rememberMe);
+                toast('Login berhasil. Selamat belajar!', 'success');
+                renderAuth();
+            } catch (err) {
+                toast(err.message || 'Login gagal.', 'danger');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function openHistory() {
+            renderHistory();
+            const modal = bootstrap.Modal.getOrCreateInstance($('historyModal'));
+            modal.show();
+        }
+
+        function updateProfile() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const name = $('profileName').value.trim();
+            const email = $('profileEmail').value.trim();
+            const password = $('profilePassword').value.trim();
+            if (!name) return toast('Nama tidak boleh kosong.', 'warning');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Email tidak valid.', 'warning');
+            if (password && password.length < 6) return toast('Password baru minimal 6 karakter.', 'warning');
+
+            const users = getUsers();
+            const conflict = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.id !== user.id);
+            if (conflict) return toast('Email sudah dipakai akun lain.', 'danger');
+
+            user.name = name;
+            user.email = email;
+            if (password) {
+                sha256(password).then(hash => {
+                    user.passwordHash = hash;
+                    saveUsers();
+                    saveSession({ userId: user.id, rememberMe: true, expiresAt: Date.now() + 1000 * 60 * 60 * 24 * 30 });
+                    hydrateProfile(user);
+                    toast('Profile dan password berhasil diperbarui.', 'success');
+                });
+            } else {
+                saveUsers();
+                hydrateProfile(user);
+                toast('Profile berhasil diperbarui.', 'success');
+            }
+        }
+
+        function switchAccount() {
+            logoutUser();
+        }
+
+        function resetPassword() {
+            const email = $('resetEmail').value.trim();
+            const password = $('resetNewPassword').value;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Email tidak valid.', 'warning');
+            if (password.length < 6) return toast('Password minimal 6 karakter.', 'warning');
+
+            const users = getUsers();
+            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!user) return toast('Email tidak ditemukan.', 'danger');
+
+            sha256(password).then(hash => {
+                user.passwordHash = hash;
+                saveUsers();
+                toast('Password berhasil direset.', 'success');
+                const modal = bootstrap.Modal.getInstance($('forgotModal'));
+                modal?.hide();
+            });
+        }
+
+        function handleMaterialTabClick(e) {
+            const btn = e.target.closest('[data-material-tab]');
+            if (!btn) return;
+            document.querySelectorAll('#materialTabs .nav-link').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            setActiveTab(btn.dataset.materialTab);
+        }
+
+        function handleAuthTabClick(e) {
+            const btn = e.target.closest('[data-auth-tab]');
+            if (!btn) return;
+            const tab = btn.dataset.authTab;
+            document.querySelectorAll('#authTabs .nav-link').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            if (tab === 'login') {
+                $('loginPanel').classList.remove('d-none');
+                $('registerPanel').classList.add('d-none');
+            } else {
+                $('loginPanel').classList.add('d-none');
+                $('registerPanel').classList.remove('d-none');
+            }
+        }
+
+        function setActiveTab(tab) {
+            state.activeMaterialTab = tab;
+            document.querySelectorAll('#materialTabs .nav-link').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`#materialTabs .nav-link[data-material-tab="${tab}"]`)?.classList.add('active');
+            $('materialTextPanel').classList.toggle('d-none', tab !== 'text');
+            $('materialFilePanel').classList.toggle('d-none', tab !== 'file');
+            $('materialVoicePanel').classList.toggle('d-none', tab !== 'voice');
+        }
+
+        // ==============================
+        // VOICE & RECORDING (Simplified)
+        // ==============================
+
+        async function startRecording() {
+            toast('Fitur rekam suara belum diimplementasikan.', 'info');
+        }
+
+        async function stopRecording() {
+            toast('Fitur rekam suara belum diimplementasikan.', 'info');
+        }
+
+        // ==============================
+        // PWA FUNCTIONS
+        // ==============================
+
+        function initInstallPrompt() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                state.installPrompt = e;
+                $('installBtn').disabled = false;
+            });
+            $('installBtn').addEventListener('click', async () => {
+                if (!state.installPrompt) return;
+                state.installPrompt.prompt();
+                await state.installPrompt.userChoice;
+                state.installPrompt = null;
+                $('installBtn').disabled = true;
+            });
+        }
+
+        function initServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./service-worker.js').catch(err => console.error('SW error', err));
+                });
+            }
+        }
+
+        // ==============================
+        // EVENT LISTENERS
+        // ==============================
+
+        function initEvents() {
+            $('authTabs').addEventListener('click', handleAuthTabClick);
+            $('materialTabs').addEventListener('click', handleMaterialTabClick);
+            $('loginForm').addEventListener('submit', handleLoginSubmit);
+            $('registerForm').addEventListener('submit', handleRegisterSubmit);
+            $('openMaterialBtn').addEventListener('click', () => {
+                document.querySelector('#materialTextPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+            $('generateDailyBtn').addEventListener('click', showDailyQuiz);
+            $('analyzeMaterialBtn').addEventListener('click', async () => {
+                try {
+                    setLoading(true, 'Menganalisis materi...');
+                    await analyzeMaterial();
+                } catch (err) {
+                    toast(err.message || 'Gagal menganalisis materi.', 'danger');
+                } finally {
+                    setLoading(false);
+                }
+            });
+            $('saveMaterialOnlyBtn').addEventListener('click', async () => {
+                try {
+                    setLoading(true, 'Menyimpan materi...');
+                    await saveOnlyMaterial();
+                } catch (err) {
+                    toast(err.message || 'Gagal menyimpan materi.', 'danger');
+                } finally {
+                    setLoading(false);
+                }
+            });
+            $('buildQuizBtn').addEventListener('click', buildQuiz);
+            $('resetQuizBtn').addEventListener('click', resetQuiz);
+            $('historyBtn').addEventListener('click', openHistory);
+            $('copySummaryBtn').addEventListener('click', copySummary);
+            $('logoutBtn').addEventListener('click', logoutUser);
+            $('profileOpenBtn').addEventListener('click', () => {
+                loadDataForUser();
+                hydrateProfile(getCurrentUser());
+                bootstrapOffcanvas.profile.show();
+            });
+            $('saveProfileBtn').addEventListener('click', updateProfile);
+            $('switchAccountBtn').addEventListener('click', switchAccount);
+            $('forgotBtn').addEventListener('click', () => bootstrapModal.forgot.show());
+            $('confirmResetBtn').addEventListener('click', resetPassword);
+            $('startRecordBtn').addEventListener('click', startRecording);
+            $('stopRecordBtn').addEventListener('click', stopRecording);
+            $('quizArea').addEventListener('click', renderAnswerFromButton);
+            $('quizArea').addEventListener('click', renderAnswerFromText);
+            $('materialFile').addEventListener('change', () => toast('File siap diproses.', 'info'));
+        }
+
+        function initBootstrapObjects() {
+            bootstrapModal.forgot = new bootstrap.Modal($('forgotModal'));
+            bootstrapModal.history = new bootstrap.Modal($('historyModal'));
+            bootstrapOffcanvas.profile = new bootstrap.Offcanvas($('profileCanvas'));
+        }
+
+        function seedDemoData() {
+            const users = getUsers();
+            if (!users.length) {
+                const demo = {
+                    id: 'u_demo',
+                    name: 'Demo Student',
+                    email: 'demo@mindcraft.local',
+                    passwordHash: '',
+                    createdAt: new Date().toISOString()
+                };
+                sha256('mindcraft').then(hash => {
+                    demo.passwordHash = hash;
+                    users.push(demo);
+                    saveUsers();
+                });
+            }
+        }
+
+        function initApp() {
+            initBootstrapObjects();
+            initInstallPrompt();
+            initServiceWorker();
+            initEvents();
+            seedDemoData();
+            const active = getCurrentUser();
+            if (active) {
+                renderAuth();
+            } else {
+                $('authScreen').classList.remove('d-none');
+                $('appScreen').classList.add('d-none');
+            }
+            setActiveTab('text');
+            setTimeout(() => $('bootOverlay').classList.add('fade-out'), 300);
+            setTimeout(() => $('bootOverlay').remove(), 900);
+            renderAuth();
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+
+</html>
